@@ -168,6 +168,8 @@ h2{margin:0;font:700 1.15rem/1.2 var(--font-display);letter-spacing:-.01em}
 'use strict';
 var KEY='daywell.v1';
 var LISTS=['Work','Personal','Ideas'];
+var LN=(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()&&window.Capacitor.Plugins&&window.Capacitor.Plugins.LocalNotifications)||null;
+var nativePerm='default',syncT=null;
 var TYPES=[['task','Task'],['note','Note'],['event','Event'],['reminder','Reminder']];
 var VIEWS=[['today','Today'],['week','Week'],['inbox','Inbox'],['notes','Notes']];
 function $(s){return document.querySelector(s);}
@@ -224,7 +226,7 @@ function load(){try{var s=localStorage.getItem(KEY);if(s){var o=JSON.parse(s);if
 var state={items:load(),view:'today',list:'All',q:''};
 var fresh=false;
 if(!state.items){state.items=seed();fresh=true;}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({items:state.items}));}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({items:state.items}));}catch(e){}syncNative();}
 if(fresh)save();
 
 function cmp(a,b){return (a.time||'99:99').localeCompare(b.time||'99:99')||a.title.localeCompare(b.title);}
@@ -359,8 +361,8 @@ function renderChrome(){
     h('span',{text:'Saved on this device only.'})
   ];
   if(canNotify()){
-    if(Notification.permission==='granted')foot.push(h('button',{class:'link',type:'button',text:'Send a test reminder',onclick:function(){notify('Daywell','Reminders are working.','test');toast('Test reminder sent');}}));
-    else if(Notification.permission==='denied')foot.push(h('span',{text:'Reminders are blocked in your browser settings.'}));
+    if(permState()==='granted')foot.push(h('button',{class:'link',type:'button',text:'Send a test reminder',onclick:function(){notify('Daywell','Reminders are working.','test');toast('Test reminder sent');}}));
+    else if(permState()==='denied')foot.push(h('span',{text:'Reminders are blocked in your browser settings.'}));
   }
   if(hasSample)foot.push(h('button',{class:'link',type:'button',text:clearArmed?'Tap again to remove the examples':'Remove the example items',onclick:function(){
     if(!clearArmed){clearArmed=true;clearTimeout(clearTimer);clearTimer=setTimeout(function(){clearArmed=false;renderChrome();},4000);renderChrome();return;}
@@ -384,35 +386,69 @@ function ring(done,total,pct){
 }
 
 /* ---------- reminders ---------- */
-function canNotify(){return 'Notification' in window;}
+function permState(){
+  if(LN)return nativePerm;
+  return 'Notification' in window?Notification.permission:'unsupported';
+}
+function canNotify(){return permState()!=='unsupported';}
+function setNativePerm(p){var d=p&&p.display;nativePerm=d==='granted'?'granted':d==='denied'?'denied':'default';}
+function numId(s){var x=0;for(var i=0;i<s.length;i++)x=(x*31+s.charCodeAt(i))|0;return Math.abs(x)%2000000000+1;}
 function remindBanner(){
-  if(!canNotify()||Notification.permission!=='default')return null;
+  if(permState()!=='default')return null;
   return h('div',{class:'banner'},
     h('div',null,h('b',{text:'Get a nudge when it’s time'}),h('span',{text:'Allow notifications and Daywell will remind you at the time you set.'})),
     h('button',{class:'btn primary',type:'button',text:'Turn on',onclick:askPermission}));
 }
 function askPermission(){
-  function after(){renderMain();renderChrome();if(canNotify()&&Notification.permission==='granted')toast('Reminders are on');}
+  function after(){renderMain();renderChrome();if(permState()==='granted'){toast('Reminders are on');syncNative();}}
+  if(LN){LN.requestPermissions().then(function(p){setNativePerm(p);after();},after);return;}
   try{var r=Notification.requestPermission();if(r&&r.then)r.then(after,after);else setTimeout(after,500);}catch(e){after();}
 }
 function notify(title,body,tag){
+  if(LN){
+    LN.schedule({notifications:[{id:numId(String(tag)),title:title,body:body,schedule:{at:new Date(Date.now()+1000),allowWhileIdle:true}}]}).catch(function(){});
+    return;
+  }
   var opts={body:body,icon:'icon-192.png',badge:'icon-192.png',tag:tag,vibrate:[120,60,120]};
   function fallback(){try{new Notification(title,opts);}catch(e){}}
   if('serviceWorker' in navigator&&navigator.serviceWorker.getRegistration){
     navigator.serviceWorker.getRegistration().then(function(r){if(r)return r.showNotification(title,opts);fallback();}).catch(fallback);
   }else fallback();
 }
+function dueTime(it){
+  if(it.type==='note'||it.done||it.sample||it.remind===false||!it.date||!it.time)return null;
+  var p=it.time.split(':').map(Number),d=parse(it.date);d.setHours(p[0],p[1],0,0);
+  return d.getTime()-(it.lead||0)*60000;
+}
+function leadLine(it){return (it.lead?'Starts in '+it.lead+' min':'It is time')+' · '+fmtTime(it.time)+' · '+it.list;}
+function syncNative(){
+  if(!LN)return;
+  clearTimeout(syncT);
+  syncT=setTimeout(function(){
+    if(nativePerm!=='granted')return;
+    LN.getPending().then(function(r){
+      var old=(r&&r.notifications)||[];
+      return old.length?LN.cancel({notifications:old.map(function(n){return {id:n.id};})}):null;
+    }).then(function(){
+      var now=Date.now(),list=[];
+      state.items.forEach(function(it){
+        var due=dueTime(it);
+        if(due==null||due<=now)return;
+        list.push({id:numId(it.id),title:it.title,body:leadLine(it),schedule:{at:new Date(due),allowWhileIdle:true}});
+      });
+      return list.length?LN.schedule({notifications:list}):null;
+    }).catch(function(){});
+  },300);
+}
 function checkDue(){
   var now=Date.now(),changed=false;
   state.items.forEach(function(it){
-    if(it.type==='note'||it.done||it.notified||it.sample||it.remind===false||!it.date||!it.time)return;
-    var p=it.time.split(':').map(Number),d=parse(it.date);d.setHours(p[0],p[1],0,0);
-    var due=d.getTime()-(it.lead||0)*60000;
-    if(now<due)return;
+    if(it.notified)return;
+    var due=dueTime(it);
+    if(due==null||now<due)return;
     it.notified=true;changed=true;
     if(now-due>2*3600000)return;
-    var line=(it.lead?'Starts in '+it.lead+' min':'It is time')+' · '+fmtTime(it.time)+' · '+it.list;
-    if(canNotify()&&Notification.permission==='granted')notify(it.title,line,it.id);
+    if(!LN&&permState()==='granted')notify(it.title,leadLine(it),it.id);
     if(!document.hidden)toast('Time for: '+it.title);
   });
   if(changed)save();
@@ -506,6 +542,7 @@ state.view=viewFromHash();
 renderMain();renderChrome();
 checkDue();
 setInterval(checkDue,15000);
+if(LN){LN.checkPermissions().then(function(p){setNativePerm(p);renderMain();renderChrome();syncNative();}).catch(function(){});}
 })();
 </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
