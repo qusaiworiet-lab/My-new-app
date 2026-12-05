@@ -79,15 +79,22 @@ h2{margin:0;font:700 1.15rem/1.2 var(--font-display);letter-spacing:-.01em}
 .row.noted{padding-left:16px}
 .empty{margin:0;padding:18px;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:18px}
 
-.progress{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow)}
-.big{display:flex;align-items:baseline;gap:8px;margin:6px 0 2px}
-.big b{font:700 2.6rem/1 var(--font-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.big span{color:var(--muted)}
-.progress p{margin:0}
-.bar-label{display:flex;justify-content:space-between;margin-top:16px;font-size:.85rem;color:var(--muted)}
-.bar{height:8px;border-radius:99px;background:var(--accent-soft);overflow:hidden;margin-top:6px}
-.fill{height:100%;width:0;background:var(--ok);border-radius:99px;transition:width .4s ease}
 
+.ring-block{display:flex;flex-direction:column;align-items:center;margin:22px 0 4px}
+.ring-wrap{position:relative;width:min(240px,66vw)}
+.ring{width:100%;height:auto;display:block}
+.ring-track{fill:none;stroke:var(--accent-soft);stroke-width:14}
+.ring-arc{fill:none;stroke:var(--ok);stroke-width:14;stroke-linecap:round;transition:stroke-dashoffset .9s ease}
+.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-center b{font:700 clamp(2.4rem,12vw,3.2rem)/1 var(--font-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.ring-center span{color:var(--muted);font-size:.9rem}
+.ring-msg{margin:14px 0 0;text-align:center;color:var(--muted);max-width:30ch}
+.banner{display:flex;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.banner>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.banner span{color:var(--muted);font-size:.88rem}
+.banner .btn{flex:none;padding:0 18px;height:42px}
+.tick-line{display:flex;align-items:center;gap:10px;font-size:1rem;min-height:44px;align-self:end;margin-bottom:12px}
+.tick-line input{width:20px;height:20px;accent-color:var(--accent)}
 .cal{display:flex;flex-direction:column;gap:10px}
 .cal-item{display:flex;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 16px;width:100%;text-align:left}
 .cal-time{flex:none;width:58px;text-align:center;line-height:1.1}
@@ -253,24 +260,20 @@ function viewToday(items){
   var total=mine.length,pct=total?Math.round(done.length/total*100):0;
   var msg=!total?'Nothing planned. That is allowed.':pct===0?'A clear start. Pick one thing.':pct<50?'You are finding your flow.':pct<100?'More than halfway. Keep it light.':'All done. Enjoy the space you made.';
   var cal=mine.filter(function(i){return i.time&&(i.type==='event'||i.mins);});
-  var fill=h('div',{class:'fill'});
-  setTimeout(function(){fill.style.width=pct+'%';},30);
   return h('div',null,
     h('p',{class:'eyebrow',text:'A fresh start, one thing at a time'}),
     h('h1',{text:'Today, in focus.'}),
     h('p',{class:'sub',text:longDate(today)}),
+    h('section',{class:'ring-block','aria-label':'Progress today'},
+      h('div',{class:'ring-wrap'},ring(done.length,total,pct),
+        h('div',{class:'ring-center'},h('b',{text:done.length+'/'+total}),h('span',{text:'done today'}))),
+      h('p',{class:'ring-msg',text:msg+(total?' '+pct+'% complete.':'')})),
     h('div',{class:'stack'},
+      remindBanner(),
       h('div',{class:'intent'},h('strong',{text:'Make space for what matters.'}),h('p',{text:'A good day isn’t a full day. Take it one moment at a time.'})),
       h('section',null,
         h('div',{class:'sec-head'},h('h2',{text:'Up next'}),h('span',{class:'count',text:String(open.length)})),
         listOf(open.concat(done),{},'Nothing planned for today. Add one thing, or leave the space.')),
-      h('section',{class:'progress','aria-label':'Progress'},
-        h('p',{class:'eyebrow',text:'Your day'}),
-        h('h2',{text:'A gentle kind of progress'}),
-        h('div',{class:'big'},h('b',{text:done.length+'/'+total}),h('span',{text:'done'})),
-        h('p',{class:'sub',text:msg+(total?' Every small step counts.':'')}),
-        h('div',{class:'bar-label'},h('span',{text:'Today’s tasks'}),h('span',{text:pct+'% complete'})),
-        h('div',{class:'bar'},fill)),
       cal.length?h('section',null,
         h('div',{class:'sec-head'},h('h2',{text:'On your calendar'})),
         h('div',{class:'cal'},cal.map(function(i){
@@ -355,6 +358,10 @@ function renderChrome(){
     h('span',{text:'Made for your kind of day'}),
     h('span',{text:'Saved on this device only.'})
   ];
+  if(canNotify()){
+    if(Notification.permission==='granted')foot.push(h('button',{class:'link',type:'button',text:'Send a test reminder',onclick:function(){notify('Daywell','Reminders are working.','test');toast('Test reminder sent');}}));
+    else if(Notification.permission==='denied')foot.push(h('span',{text:'Reminders are blocked in your browser settings.'}));
+  }
   if(hasSample)foot.push(h('button',{class:'link',type:'button',text:clearArmed?'Tap again to remove the examples':'Remove the example items',onclick:function(){
     if(!clearArmed){clearArmed=true;clearTimeout(clearTimer);clearTimer=setTimeout(function(){clearArmed=false;renderChrome();},4000);renderChrome();return;}
     clearArmed=false;state.items=state.items.filter(function(i){return !i.sample;});save();renderMain();renderChrome();
@@ -362,10 +369,60 @@ function renderChrome(){
   $('#foot').replaceChildren.apply($('#foot'),foot);
 }
 
+function ring(done,total,pct){
+  var NS='http://www.w3.org/2000/svg',S=220,R=92,C=2*Math.PI*R;
+  var svg=document.createElementNS(NS,'svg');
+  svg.setAttribute('viewBox','0 0 '+S+' '+S);svg.setAttribute('class','ring');svg.setAttribute('role','img');
+  svg.setAttribute('aria-label',done+' of '+total+' done today');
+  function circ(cls){var c=document.createElementNS(NS,'circle');c.setAttribute('cx',S/2);c.setAttribute('cy',S/2);c.setAttribute('r',R);c.setAttribute('class',cls);return c;}
+  var track=circ('ring-track'),arc=circ('ring-arc');
+  arc.setAttribute('transform','rotate(-90 '+S/2+' '+S/2+')');
+  arc.setAttribute('stroke-dasharray',String(C));arc.setAttribute('stroke-dashoffset',String(C));
+  svg.append(track,arc);
+  setTimeout(function(){arc.setAttribute('stroke-dashoffset',String(C*(1-pct/100)));},40);
+  return svg;
+}
+
+/* ---------- reminders ---------- */
+function canNotify(){return 'Notification' in window;}
+function remindBanner(){
+  if(!canNotify()||Notification.permission!=='default')return null;
+  return h('div',{class:'banner'},
+    h('div',null,h('b',{text:'Get a nudge when it’s time'}),h('span',{text:'Allow notifications and Daywell will remind you at the time you set.'})),
+    h('button',{class:'btn primary',type:'button',text:'Turn on',onclick:askPermission}));
+}
+function askPermission(){
+  function after(){renderMain();renderChrome();if(canNotify()&&Notification.permission==='granted')toast('Reminders are on');}
+  try{var r=Notification.requestPermission();if(r&&r.then)r.then(after,after);else setTimeout(after,500);}catch(e){after();}
+}
+function notify(title,body,tag){
+  var opts={body:body,icon:'icon-192.png',badge:'icon-192.png',tag:tag,vibrate:[120,60,120]};
+  function fallback(){try{new Notification(title,opts);}catch(e){}}
+  if('serviceWorker' in navigator&&navigator.serviceWorker.getRegistration){
+    navigator.serviceWorker.getRegistration().then(function(r){if(r)return r.showNotification(title,opts);fallback();}).catch(fallback);
+  }else fallback();
+}
+function checkDue(){
+  var now=Date.now(),changed=false;
+  state.items.forEach(function(it){
+    if(it.type==='note'||it.done||it.notified||it.sample||it.remind===false||!it.date||!it.time)return;
+    var p=it.time.split(':').map(Number),d=parse(it.date);d.setHours(p[0],p[1],0,0);
+    var due=d.getTime()-(it.lead||0)*60000;
+    if(now<due)return;
+    it.notified=true;changed=true;
+    if(now-due>2*3600000)return;
+    var line=(it.lead?'Starts in '+it.lead+' min':'It is time')+' · '+fmtTime(it.time)+' · '+it.list;
+    if(canNotify()&&Notification.permission==='granted')notify(it.title,line,it.id);
+    if(!document.hidden)toast('Time for: '+it.title);
+  });
+  if(changed)save();
+}
+
 /* ---------- add / edit sheet ---------- */
 var sheet=$('#sheet'),editing=null,draft=null,lastFocus=null;
 function readDraft(){
-  ['title','body','list','date','time','mins'].forEach(function(k){var e=document.getElementById('f-'+k);if(e)draft[k]=e.value;});
+  ['title','body','list','date','time','mins','lead'].forEach(function(k){var e=document.getElementById('f-'+k);if(e)draft[k]=e.value;});
+  var rc=document.getElementById('f-remind');if(rc)draft.remind=rc.checked;
   var r=document.querySelector('input[name=ftype]:checked');if(r)draft.type=r.value;
 }
 function field(id,label,control){return h('div',{class:'field'},h('label',{for:id,text:label}),control);}
@@ -379,6 +436,9 @@ function renderSheet(){
   var sel=h('select',{id:'f-list'},LISTS.map(function(l){return h('option',{value:l,text:l});}));sel.value=draft.list;
   var title=h('input',{id:'f-title',type:'text',maxlength:'140',autocomplete:'off',value:draft.title,placeholder:isNote?'Give your note a name':'What would you like to make room for?'});
   var body=h('textarea',{id:'f-body',placeholder:isNote?'Write it down':'Optional details'},draft.body||'');
+  var cb=h('input',{type:'checkbox',id:'f-remind'});cb.checked=draft.remind!==false;
+  var leadSel=h('select',{id:'f-lead'},[[0,'At the time'],[5,'5 min before'],[10,'10 min before'],[30,'30 min before'],[60,'1 hour before']].map(function(o){return h('option',{value:String(o[0]),text:o[1]});}));
+  leadSel.value=String(draft.lead||0);
   var err=h('p',{class:'err',id:'f-err'});
   var form=h('form',{id:'f-form',novalidate:true,onsubmit:function(e){
     e.preventDefault();readDraft();
@@ -387,6 +447,9 @@ function renderSheet(){
     var nn=draft.type==='note';
     var out={type:draft.type,title:t,body:(draft.body||'').trim(),list:draft.list,date:nn?'':draft.date,time:nn?'':draft.time,mins:nn?'':(parseInt(draft.mins,10)||'')};
     if(out.time&&!out.date)out.date=today;
+    out.remind=nn?false:draft.remind!==false;out.lead=nn?0:(parseInt(draft.lead,10)||0);
+    var moved=editing&&(editing.date!==out.date||editing.time!==out.time||(editing.lead||0)!==out.lead||editing.remind===false&&out.remind);
+    out.notified=(editing&&!moved)?!!editing.notified:false;
     if(editing)Object.assign(editing,out);
     else state.items.push(Object.assign({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),done:false},out));
     save();closeSheet();renderMain();renderChrome();
@@ -398,6 +461,7 @@ function renderSheet(){
     isNote?null:h('div',{class:'two'},
       field('f-date','Day',h('input',{id:'f-date',type:'date',value:draft.date||''})),
       field('f-time','Time',h('input',{id:'f-time',type:'time',value:draft.time||''}))),
+    isNote?null:h('div',{class:'two'},h('label',{class:'tick-line',for:'f-remind'},cb,'Remind me'),field('f-lead','When',leadSel)),
     isNote?null:field('f-mins','Length in minutes (optional)',h('input',{id:'f-mins',type:'number',min:'1',max:'1440',inputmode:'numeric',value:draft.mins||''})),
     err,
     h('div',{class:'actions'},
@@ -411,7 +475,7 @@ function openSheet(item){
   if(item){draft=Object.assign({},item);}
   else{
     var v=state.view;
-    draft={type:v==='notes'?'note':'task',title:'',body:'',list:state.list!=='All'?state.list:'Personal',date:(v==='today'||v==='week')?today:'',time:'',mins:''};
+    draft={type:v==='notes'?'note':'task',title:'',body:'',list:state.list!=='All'?state.list:'Personal',date:(v==='today'||v==='week')?today:'',time:'',mins:'',remind:true,lead:0};
   }
   lastFocus=document.activeElement;
   renderSheet();sheet.hidden=false;
@@ -436,9 +500,12 @@ $('#add').addEventListener('click',function(){openSheet(null);});
 $('#q').addEventListener('input',function(e){state.q=e.target.value;renderMain();});
 function viewFromHash(){var s=location.hash.slice(1);for(var i=0;i<VIEWS.length;i++)if(VIEWS[i][0]===s)return s;return 'today';}
 window.addEventListener('hashchange',function(){state.view=viewFromHash();window.scrollTo(0,0);renderMain();renderChrome();});
-document.addEventListener('visibilitychange',function(){if(!document.hidden&&iso(new Date())!==today){renderMain();renderChrome();}});
+document.addEventListener('visibilitychange',function(){if(!document.hidden){checkDue();if(iso(new Date())!==today){renderMain();renderChrome();}}});
+window.addEventListener('focus',checkDue);
 state.view=viewFromHash();
 renderMain();renderChrome();
+checkDue();
+setInterval(checkDue,15000);
 })();
 </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
