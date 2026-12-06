@@ -26,7 +26,7 @@ jobs:
       - name: Collect web files
         run: |
           mkdir -p www
-          cp index.html manifest.webmanifest sw.js icon-192.png icon-512.png www/
+          cp -r noor/. www/
 
       - name: Install Capacitor
         run: npm install
@@ -37,7 +37,7 @@ jobs:
       - name: Permissions and icons
         run: |
           pip install pillow
-          python3 tools/prepare_android.py
+          python3 tools/prepare_android.py noor/icon-512.png
 
       - name: Sync web files
         run: npx cap sync android
@@ -46,7 +46,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.android/debug.keystore
-          key: daywell-debug-keystore-v1
+          key: noor-debug-keystore-v1
 
       - name: Build APK
         working-directory: android
@@ -56,8 +56,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk Daywell.apk
-          gh release create "v1.0.${{ github.run_number }}" Daywell.apk \
-            --title "Daywell ${{ github.run_number }}" \
-            --notes "Download Daywell.apk on your Android phone and open it to install." \
+          cp android/app/build/outputs/apk/debug/app-debug.apk Noor.apk
+          gh release create "noor-v1.0.${{ github.run_number }}" Noor.apk \
+            --title "Noor ${{ github.run_number }}" \
+            --notes "Download Noor.apk on your Android phone and open it to install." \
             --latest
