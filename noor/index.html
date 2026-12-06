@@ -515,7 +515,7 @@ var AR={
 'Asr calculation':'حساب العصر','Standard (Shafiʿi, Maliki, Hanbali)':'قياسي (الشافعي والمالكي والحنبلي)','Hanafi':'الحنفي',
 'Time format':'تنسيق الوقت','12-hour':'12 ساعة','24-hour':'24 ساعة','Hijri date adjustment':'تعديل التاريخ الهجري',
 '−2 days':'−2 يوم','−1 day':'−1 يوم','None':'بدون','+1 day':'+1 يوم','+2 days':'+2 يوم',
-'Prayer reminders':'تنبيهات الصلاة','Notifications are blocked. Allow them in your phone settings.':'الإشعارات محظورة. اسمح بها من إعدادات هاتفك.',
+'Prayer reminders':'تنبيهات الصلاة','Adhan sound at prayer time':'صوت الأذان عند دخول الوقت','Plays the adhan when the time comes (set “Remind me” to At prayer time).':'يُرفع الأذان عند دخول الوقت (اجعل «ذكّرني» عند وقت الصلاة).','Play adhan sample':'تجربة صوت الأذان','Play':'تشغيل','Stop':'إيقاف','Tap the screen once, then try again.':'المس الشاشة مرة ثم حاول مجددًا.','Notifications are blocked. Allow them in your phone settings.':'الإشعارات محظورة. اسمح بها من إعدادات هاتفك.',
 'Remind me':'ذكّرني','At prayer time':'عند وقت الصلاة','5 minutes before':'قبل 5 دقائق','10 minutes before':'قبل 10 دقائق','15 minutes before':'قبل 15 دقيقة','30 minutes before':'قبل 30 دقيقة',
 'Appearance':'المظهر','Automatic (day and night)':'تلقائي (نهار وليل)','Always day':'نهار دائمًا','Always night':'ليل دائمًا',
 'Daily goal to keep your streak':'الهدف اليومي للحفاظ على السلسلة','Easy: complete 1 of 3':'سهل: أكمل 1 من 3','Steady: complete 2 of 3':'متوسط: أكمل 2 من 3','Strong: complete all 3':'قوي: أكمل الثلاثة',
@@ -571,7 +571,7 @@ var IC={
 function icon(n){return svg(IC[n]);}
 
 /* ---------- state ---------- */
-var DEF={loc:null,set:{method:null,asr:1,fmt24:false,adj:{fajr:0,dhuhr:0,asr:0,maghrib:0,isha:0},remind:{fajr:1,dhuhr:1,asr:1,maghrib:1,isha:1},notif:true,lead:0,theme:'auto',hAdj:0,goal:2,trans:'yusufali',fs:30,lang:'auto'},
+var DEF={loc:null,set:{method:null,asr:1,fmt24:false,adj:{fajr:0,dhuhr:0,asr:0,maghrib:0,isha:0},remind:{fajr:1,dhuhr:1,asr:1,maghrib:1,isha:1},notif:true,lead:0,theme:'auto',hAdj:0,goal:2,trans:'yusufali',fs:30,lang:'auto',adhan:true},
   log:{},fr:{n:0,last:0},frozen:{},fired:{},quran:{last:null,marks:[]},tas:{i:0,target:33,count:0,rounds:0}};
 function merge(a,b){for(var k in b){if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==='object'&&!Array.isArray(a[k]))merge(a[k],b[k]);else a[k]=b[k];}return a;}
 function loadState(){try{var o=JSON.parse(localStorage.getItem(KEY));if(o)return merge(clone(DEF),o);}catch(e){}return clone(DEF);}
@@ -665,11 +665,21 @@ function notify(title,body,tag){
     navigator.serviceWorker.getRegistration().then(function(r){if(r)return r.showNotification(title,opts);fb();}).catch(fb);
   }else fb();
 }
+var HAS_ADHAN=false;
+function adhanChan(){return(HAS_ADHAN&&S.set.adhan&&!S.set.lead)?'adhan':'prayer';}
+var adhanEl=null;
+function playAdhan(){
+  if(!HAS_ADHAN)return false;
+  try{stopAdhan();adhanEl=new Audio('audio/adhan.mp3');adhanEl.play().catch(function(){toast('Tap the screen once, then try again.');});adhanEl.onended=function(){adhanEl=null;};return true;}catch(e){return false;}
+}
+function stopAdhan(){if(adhanEl){try{adhanEl.pause();}catch(e){}adhanEl=null;}}
+try{fetch('audio/adhan.mp3',{method:'HEAD'}).then(function(r){HAS_ADHAN=r.ok;if(r.ok){scheduleNative();if(route().tab==='me')render({keep:true});}}).catch(function(){});}catch(e){}
 function numId(key,i){return Number(key.replace(/-/g,''))*10+i;}
 async function scheduleNative(){
   if(!LN||nativePerm!=='granted'||!S.loc)return;
   try{
     try{await LN.createChannel({id:'prayer',name:LANG==='ar'?'مواقيت الصلاة':'Prayer times',description:LANG==='ar'?'تنبيهات الصلوات الخمس':'Reminders for the five daily prayers',importance:4,visibility:1,vibration:true});}catch(e){}
+    if(HAS_ADHAN){try{await LN.createChannel({id:'adhan',name:LANG==='ar'?'الأذان':'Adhan',description:LANG==='ar'?'صوت الأذان عند دخول الوقت':'Adhan sound at prayer time',importance:5,visibility:1,vibration:true,sound:'adhan.mp3'});}catch(e){}}
     var pend=await LN.getPending();
     if(pend&&pend.notifications&&pend.notifications.length)await LN.cancel({notifications:pend.notifications.map(function(n){return {id:n.id};})});
     if(!S.set.notif)return;
@@ -679,7 +689,7 @@ async function scheduleNative(){
       PRAYERS.forEach(function(k,i){
         if(!S.set.remind[k])return;
         var at=tm[k]-S.set.lead*60000;
-        if(at>now)list.push({id:numId(key,i),title:nTitle(k),body:clock(tm[k])+' · '+locLabel(),channelId:'prayer',schedule:{at:new Date(at),allowWhileIdle:true}});
+        if(at>now)list.push({id:numId(key,i),title:nTitle(k),body:clock(tm[k])+' · '+locLabel(),channelId:adhanChan(),schedule:{at:new Date(at),allowWhileIdle:true}});
       });
       key=dkAdd(key,1);
     }
@@ -697,6 +707,7 @@ function checkDue(){
       if(now>=at&&now-at<2*3600000&&!S.fired[id]){
         S.fired[id]=1;changed=true;
         if(!LN&&permState()==='granted')notify(nTitle(k),clock(tm[k])+' · '+locLabel(),id);
+        if(!LN&&!document.hidden&&S.set.adhan&&!S.set.lead&&at-now>-60000)playAdhan();
         if(!document.hidden)toast(nTitle(k));
       }
     });
@@ -1151,6 +1162,8 @@ function viewMe(){
   var adj=h('div',{class:'list'},PRAYERS.map(function(k){return stepRow(PNAME[k],S.set.adj[k]||0,function(v){S.set.adj[k]=v;tcache={};save();render({keep:true});});}));
   var rem=h('div',{class:'list'},
     switchRow('Prayer reminders',S.set.notif,function(v){S.set.notif=v;save();render({keep:true});if(v&&permState()==='default')askPermission();},permState()==='denied'?'Notifications are blocked. Allow them in your phone settings.':null),
+    HAS_ADHAN?switchRow('Adhan sound at prayer time',S.set.adhan,function(v){S.set.adhan=v;save();if(!v)stopAdhan();render({keep:true});},'Plays the adhan when the time comes (set “Remind me” to At prayer time).'):null,
+    HAS_ADHAN?h('div',{class:'setrow'},h('span',{text:'Play adhan sample'}),h('span',{style:'display:flex;gap:8px'},h('button',{class:'btn small',type:'button',text:'Play',onclick:function(){playAdhan();}}),h('button',{class:'btn small',type:'button',text:'Stop',onclick:stopAdhan}))):null,
     selectRow('Remind me',[[0,'At prayer time'],[5,'5 minutes before'],[10,'10 minutes before'],[15,'15 minutes before'],[30,'30 minutes before']],S.set.lead,function(v){S.set.lead=+v;save();render({keep:true});}),
     PRAYERS.map(function(k){return switchRow(PNAME[k],S.set.remind[k]&&S.set.notif,function(v){S.set.remind[k]=v?1:0;save();render({keep:true});});}));
   var look=h('div',{class:'list'},
@@ -1198,5 +1211,4 @@ if(S.loc)scheduleNative();
 window.__noor={S:function(){return S;},CITIES:CITIES};
 })();
 </script>
-<script>if('serviceWorker' in navigator&&location.protocol!=='file:'){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
 </body></html>

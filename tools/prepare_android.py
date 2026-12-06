@@ -35,3 +35,11 @@ for d, s in [("mdpi", 48), ("hdpi", 72), ("xhdpi", 96), ("xxhdpi", 144), ("xxxhd
 open(base + "/res/values/ic_launcher_background.xml", "w").write(
     '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n'
     '    <color name="ic_launcher_background">#062816</color>\n</resources>\n')
+
+# adhan notification sound (optional): noor/audio/adhan.mp3 -> res/raw/adhan.mp3
+import shutil
+a = "noor/audio/adhan.mp3"
+if os.path.isfile(a):
+    os.makedirs(base + "/res/raw", exist_ok=True)
+    shutil.copy(a, base + "/res/raw/adhan.mp3")
+    print("adhan sound included")
