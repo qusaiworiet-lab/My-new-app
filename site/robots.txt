@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://noor-prayer-times-app.netlify.app/sitemap.xml

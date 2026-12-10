@@ -3,6 +3,8 @@ name: Build Android APK
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'site/**'
   workflow_dispatch:
 
 permissions:

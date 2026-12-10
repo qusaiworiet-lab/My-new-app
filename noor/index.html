@@ -328,6 +328,43 @@ body.tvmode .toast{display:none}
  .tv-duatr{font-size:calc(var(--u)*1.9)}.tv-duaref{font-size:calc(var(--u)*1.5)}.tv-dua{min-height:calc(var(--u)*13);padding:0 calc(var(--u)*1)}
 }
 @media (orientation:landscape) and (max-width:900px){.tv{--u:min(2.2vw,1.7778vh);overflow:auto;height:auto;min-height:100dvh}.tv-main{grid-template-columns:1fr}body.tvmode{overflow:auto}.tv-top{flex-wrap:wrap}}
+/* ---- Family ---- */
+.pbar{display:flex;gap:5px;justify-content:center}
+.pbox{display:block;width:18px;height:18px;border-radius:6px;border:2px solid var(--line);background:var(--surface)}
+.pbox.on{background:var(--accent);border-color:var(--accent)}
+:root[data-theme="night"] .pbox.on{background:var(--accent-text);border-color:var(--accent-text)}
+.pbar.big{justify-content:flex-start;margin:6px 0 4px}.pbar.big .pbox{width:24px;height:24px;border-radius:8px}
+.fav{--c:#38bdf8;--pct:0%;position:relative;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:conic-gradient(var(--accent-text) var(--pct),var(--line) 0);flex:none}
+.fav::before{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--c)}
+.fav b{position:relative;font-size:1.5rem;font-weight:800;color:#0b1a10;line-height:1}
+.fav.sm{width:46px;height:46px}.fav.sm b{font-size:1.15rem}.fav.sm::before{inset:3px}
+.fav.add{background:none;border:2px dashed var(--accent-text)}.fav.add::before{background:var(--accent);inset:6px}
+.fring{position:relative;width:100%;max-width:380px;aspect-ratio:1/1.08;margin:0 auto;border-radius:28px;background:var(--surface);border:1px solid var(--line);overflow:hidden}
+.fring-circle{position:absolute;left:13%;top:12%;width:74%;aspect-ratio:1;border:1px dashed var(--line);border-radius:50%}
+.fcenter{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);width:34%;min-width:112px;text-align:center;background:var(--surface2);border:1px solid var(--line);border-radius:22px;padding:10px 8px}
+.fnum b{font-size:2.1rem;font-weight:800;line-height:1}.fnum small{font-size:1rem;color:var(--muted);font-weight:700}
+.fbar{height:6px;border-radius:4px;background:var(--line);margin:6px 6px 4px;overflow:hidden}.fbar i{display:block;height:100%;background:var(--accent-text);border-radius:4px}
+.fcenter p{margin:0;font-size:.74rem;color:var(--muted);font-weight:600}
+.fnode{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:4px;width:104px;background:none;border:0;padding:0;color:var(--ink);font:inherit;cursor:default}
+button.fnode{cursor:pointer}
+.fnode .fav{width:54px;height:54px}.fnode .fav b{font-size:1.3rem}
+.fname{font-size:.82rem;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fnode .pbox{width:12px;height:12px;border-radius:4px;border-width:1.5px}.fnode .pbar{gap:3px}
+.fnode.you .fname{color:var(--accent-text)}.fnode.invite{color:var(--accent-text)}
+.finvite{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.fcode{font-size:1.6rem;font-weight:800;letter-spacing:.14em;font-variant-numeric:tabular-nums}
+.flist{margin:0;padding:0;list-style:none}
+.frow{display:flex;align-items:center;gap:12px;padding:12px 14px}.frow+.frow{border-top:1px solid var(--line)}
+.finfo{flex:1;min-width:0}.ftop{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.ftop b{overflow:hidden;text-overflow:ellipsis}
+.tag.gold{background:rgba(245,158,11,.18);color:#b45309}
+:root[data-theme="night"] .tag.gold{color:#fcd34d}
+.fhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.fintro{display:flex;flex-direction:column;gap:12px}.fintro p{margin:0}
+.fring-demo{display:flex;justify-content:space-around;gap:8px}.fdemo{display:flex;flex-direction:column;align-items:center;gap:8px}.fdemo .pbox{width:13px;height:13px;border-radius:4px}.fdemo .pbar{gap:3px}
+.ferr{color:#dc2626;font-size:.88rem;margin:0;min-height:1em}
+.btn.danger,.ibtn.danger{color:#dc2626;border-color:#dc2626}
+.banner.warn{background:rgba(245,158,11,.16);color:var(--ink);font-size:.88rem;margin:0}
+.tab{font-size:.64rem}:root[lang="ar"] .tab{font-size:.7rem}
 </style>
 </head><body>
 <div class="shell">
@@ -554,6 +591,7 @@ var CITIES=[
 /*I18N*/
 var LANG='en';
 var AR={
+"Family":"العائلة","Pray together":"لنصلّي معًا","Create a group":"إنشاء مجموعة","Join with a code":"الانضمام برمز","Create group":"إنشاء المجموعة","Join group":"انضمام","Group name":"اسم المجموعة","Your name":"اسمك","Invite code":"رمز الدعوة","Change your name":"تغيير اسمك","Save":"حفظ","Share invite":"مشاركة الدعوة","Invite":"دعوة","You":"أنت","Owner":"المالك","Remove":"إزالة","Tap again to remove":"المس مجددًا للإزالة","Tap again to leave":"المس مجددًا للمغادرة","Leave group":"مغادرة المجموعة","prayers today":"صلوات اليوم","this week":"هذا الأسبوع","Order of the boxes":"ترتيب المربعات","Please type your name.":"يرجى كتابة اسمك.","Enter the 6-character code.":"أدخل الرمز المكوّن من 6 خانات.","Could not reach the server. Check your internet and try again.":"تعذّر الاتصال بالخادم. تحقق من الإنترنت وحاول مجددًا.","Could not refresh. Showing the last saved view.":"تعذّر التحديث. يُعرض آخر عرض محفوظ.","Group not found. Check the code.":"لم يتم العثور على المجموعة. تحقق من الرمز.","This group is full":"المجموعة ممتلئة","Invite copied. Paste it in any chat.":"تم نسخ الدعوة. الصقها في أي محادثة.","Group created. Share the code to invite family.":"تم إنشاء المجموعة. شارك الرمز لدعوة عائلتك.","You joined the group.":"انضممت إلى المجموعة.","Create a group and invite your family or friends. Everyone can rename themselves, and each person’s five prayers show as small boxes that fill in as they pray.":"أنشئ مجموعة وادعُ عائلتك أو أصدقاءك. يستطيع كل شخص تغيير اسمه، وتظهر صلواته الخمس كمربعات صغيرة تمتلئ كلما صلّى.","Group members see your name and which prayers you marked. No account, email or location is needed. You can leave at any time.":"يرى أعضاء المجموعة اسمك والصلوات التي علّمتها. لا حاجة إلى حساب أو بريد إلكتروني أو موقع. يمكنك المغادرة في أي وقت.","Members of the group can see your name and which of the five prayers you marked each day. Nothing else is shared.":"يرى أعضاء المجموعة اسمك والصلوات الخمس التي علّمتها كل يوم. لا يُشارك أي شيء آخر.","Members see your name and which prayers you marked. Only the owner can remove people.":"يرى الأعضاء اسمك والصلوات التي علّمتها. المالك وحده يستطيع إزالة الأشخاص.",
 "Jumu'ah":"الجمعة",
 "TV and mosque screen mode":"وضع شاشة التلفاز والمسجد","Jumu'ah prayer":"صلاة الجمعة","Jumu'ah is happening now":"صلاة الجمعة الآن","Duas":"أدعية","All duas":"كل الأدعية","Duas and adhkar":"الأدعية والأذكار","Duas from the Quran":"أدعية من القرآن الكريم","Next prayer":"الصلاة القادمة","Adhan at":"الأذان","Adhan was at":"كان الأذان","Iqama in":"الإقامة بعد","Prayer in progress":"الصلاة قائمة","Please silence your phones":"يرجى إغلاق الهواتف أو كتم صوتها","Today":"اليوم","in":"بعد","Settings":"الإعدادات","Exit":"خروج","Prayer":"الصلاة","Adhan":"الأذان","Iqama":"الإقامة","TV screen settings":"إعدادات شاشة العرض","Fajr iqama":"إقامة الفجر","Dhuhr iqama":"إقامة الظهر","Jumu’ah iqama":"إقامة الجمعة","Asr iqama":"إقامة العصر","Maghrib iqama":"إقامة المغرب","Isha iqama":"إقامة العشاء","Minutes between the adhan and the iqama. Set to Off to hide the iqama countdown.":"عدد الدقائق بين الأذان والإقامة. اختر «إيقاف» لإخفاء العد التنازلي للإقامة.","24-hour clock":"نظام 24 ساعة","Change location":"تغيير الموقع","Choose your city to show the prayer times":"اختر مدينتك لعرض أوقات الصلاة","Choose a city":"اختر مدينة","Quran text: Tanzil Project, Uthmani script.":"نص القرآن: مشروع تنزيل، الرسم العثماني.","Source: Hisn al-Muslim (Fortress of the Muslim) by Sa‘id al-Qahtani, Arabic text.":"المصدر: حصن المسلم لسعيد بن علي القحطاني.","Adhkar from Hisn al-Muslim (Fortress of the Muslim) by Sa‘id al-Qahtani. Please check the wording with a trusted source before teaching it to others.":"الأذكار من كتاب حصن المسلم لسعيد بن علي القحطاني. يُرجى مراجعة الصياغة من مصدر موثوق قبل تعليمها للآخرين.","The duas could not be loaded. Connect to the internet once and they will then work offline.":"تعذّر تحميل الأدعية. اتصل بالإنترنت مرة واحدة وستعمل بعدها دون اتصال.","Adhan recording: from the public Athan-MP3 collection (file credited to Mansoor Az-Zahrani). Copyright of the recording belongs to the muezzin.":"تسجيل الأذان: من مجموعة Athan-MP3 العامة (منسوب إلى منصور الزهراني). حقوق التسجيل للمؤذن.",
 'Close':'إغلاق','Prayer reminders are on':'تم تفعيل تنبيهات الصلاة',
@@ -639,6 +677,8 @@ function svg(html){var t=document.createElement('template');t.innerHTML=html.tri
 var IC={
   prayer:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>',
   quran:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5v-15z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M9 8h6M9 11.5h6"/></svg>',
+  family:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3.5 19c.5-3.2 2.6-5 5.5-5s5 1.8 5.5 5M15.5 14.2c2.6-.3 4.5 1.1 5 4"/></svg>',
+  edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',
   duas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20v-4.5L4.5 12 7 9.5V5M7 12h6M17 20v-6a3 3 0 0 0-3-3"/><path d="M12 4l1.2 2.4L16 7l-2 1.8.5 2.7-2.5-1.4L9.5 11.5 10 8.8 8 7l2.8-.6z"/></svg>',
   tasbih:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.8"/></svg>',
   calendar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
@@ -655,7 +695,7 @@ var IC={
 function icon(n){return svg(IC[n]);}
 
 /* ---------- state ---------- */
-var DEF={loc:null,set:{method:null,asr:1,fmt24:false,adj:{fajr:0,dhuhr:0,asr:0,maghrib:0,isha:0},remind:{fajr:1,dhuhr:1,asr:1,maghrib:1,isha:1},notif:true,lead:0,theme:'auto',hAdj:0,goal:2,trans:'yusufali',fs:30,lang:'auto',adhan:true,iqama:{fajr:20,dhuhr:15,asr:15,maghrib:10,isha:15,jumuah:30}},
+var DEF={loc:null,fam:null,set:{method:null,asr:1,fmt24:false,adj:{fajr:0,dhuhr:0,asr:0,maghrib:0,isha:0},remind:{fajr:1,dhuhr:1,asr:1,maghrib:1,isha:1},notif:true,lead:0,theme:'auto',hAdj:0,goal:2,trans:'yusufali',fs:30,lang:'auto',adhan:true,iqama:{fajr:20,dhuhr:15,asr:15,maghrib:10,isha:15,jumuah:30}},
   log:{},fr:{n:0,last:0},frozen:{},fired:{},quran:{last:null,marks:[]},tas:{i:0,target:33,count:0,rounds:0}};
 function merge(a,b){for(var k in b){if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==='object'&&!Array.isArray(a[k]))merge(a[k],b[k]);else a[k]=b[k];}return a;}
 function loadState(){try{var o=JSON.parse(localStorage.getItem(KEY));if(o)return merge(clone(DEF),o);}catch(e){}return clone(DEF);}
@@ -800,17 +840,18 @@ function checkDue(){
 }
 
 /* ---------- streak ---------- */
-function afterLog(){settleStreak(S,S.set.goal,todayKey());save();renderTop();}
+function afterLog(){settleStreak(S,S.set.goal,todayKey());save();renderTop();famPush();}
 function info(){return streakInfo(S.log,S.frozen,S.set.goal,todayKey());}
 function totalXP(){var xp=0;for(var k in S.log)xp+=recXP(S.log[k],S.set.goal);return xp;}
 function levelOf(xp){var l=1;while(xp>=l*l*40+l*60&&l<99)l++;return l;}
 function levelStart(l){return l<=1?0:(l-1)*(l-1)*40+(l-1)*60;}
 
 /* ---------- routing ---------- */
-var TABS=[['prayer','Prayer','prayer'],['quran','Quran','quran'],['duas','Duas','duas'],['tasbih','Tasbih','tasbih'],['calendar','Calendar','calendar'],['me','Progress','me']];
+var TABS=[['prayer','Prayer','prayer'],['quran','Quran','quran'],['family','Family','family'],['duas','Duas','duas'],['tasbih','Tasbih','tasbih'],['calendar','Calendar','calendar'],['me','Progress','me']];
 function route(){
   var hs=location.hash.slice(1)||'prayer',m=/^read-(\d+)(?:-(\d+))?$/.exec(hs);
   if(m&&+m[1]>=1&&+m[1]<=114)return {tab:'quran',read:{s:+m[1],a:m[2]?+m[2]:null}};
+  var jm=/^join-([A-Za-z0-9]{6})$/.exec(hs);if(jm)return {tab:'family',join:jm[1].toUpperCase()};
   var dm=/^duas-(q|\d+)$/.exec(hs);if(dm)return {tab:'duas',dua:dm[1]};
   if(hs==='tv')return {tab:'tv'};
   for(var i=0;i<TABS.length;i++)if(TABS[i][0]===hs)return {tab:hs};
@@ -837,7 +878,7 @@ async function render(opts){
   document.body.classList.toggle('tvmode',r.tab==='tv');if(r.tab!=='tv'){tvRefs=null;releaseWake();}else holdWake();
   var node;
   try{
-    node=await (r.tab==='prayer'?viewPrayer():r.tab==='quran'?(r.read?viewReader(r.read.s,r.read.a):viewQuran()):r.tab==='tasbih'?viewTasbih():r.tab==='duas'?viewDuas(r.dua):r.tab==='tv'?viewTV():r.tab==='calendar'?viewCalendar():viewMe());
+    node=await (r.tab==='prayer'?viewPrayer():r.tab==='quran'?(r.read?viewReader(r.read.s,r.read.a):viewQuran()):r.tab==='tasbih'?viewTasbih():r.tab==='duas'?viewDuas(r.dua):r.tab==='family'?viewFamily(r.join):r.tab==='tv'?viewTV():r.tab==='calendar'?viewCalendar():viewMe());
   }catch(e){console.error(e);node=h('p',{class:'empty',text:'Something went wrong. Please try again.'});}
   if(t!==tok)return;
   var y=(opts&&opts.keep)?window.scrollY:0;
@@ -1496,10 +1537,170 @@ document.addEventListener('keydown',function(e){
     var f=document.querySelector(open?'#sheet button,#sheet select':'.tvbtn');if(f){f.focus();e.preventDefault();}}
 });
 
+
+/* ---------- FAMILY GROUPS ---------- */
+var FAM_API=window.NOOR_API||'https://noor-prayer-times-app.netlify.app/api/family';
+var famT=null,famBusy=false,famErr='',famCols=['#38bdf8','#34d399','#fbbf24','#f472b6','#a78bfa','#fb923c','#2dd4bf','#f87171'];
+function famMask(k){var r=S.log[k],m=0;if(r)PRAYERS.forEach(function(p,j){if(r.p[p])m|=1<<j;});return m;}
+function famDays(){var o={},now=todayKey(),i;for(i=0;i<7;i++){var k=dkAdd(now,-i);if(S.log[k])o[k]=famMask(k);}return o;}
+function bits(m){var n=0;while(m){n+=m&1;m>>=1;}return n;}
+function famColor(id){var n=0,i;for(i=0;i<id.length;i++)n=(n*31+id.charCodeAt(i))>>>0;return famCols[n%famCols.length];}
+async function famCall(body){
+  var r=await fetch(FAM_API,{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify(body)});
+  var j={};try{j=await r.json();}catch(e){}
+  if(!r.ok)throw new Error(j.error||'Could not reach the server');
+  return j;
+}
+function famApply(g,extra){
+  var f=S.fam||{};
+  S.fam={code:g.code,id:(extra&&extra.id)||f.id,token:(extra&&extra.token)||f.token,name:f.name||'',groupName:g.groupName,ownerId:g.ownerId,members:g.members,at:Date.now()};
+  var me=g.members.filter(function(m){return m.id===S.fam.id;})[0];if(me)S.fam.name=me.name;
+  save();
+}
+function famPush(){if(!S.fam||!S.fam.token)return;clearTimeout(famT);famT=setTimeout(function(){famSync(false);},700);}
+async function famSync(quiet,extraBody){
+  if(!S.fam||!S.fam.token||famBusy)return;
+  famBusy=true;
+  try{
+    var b={action:'sync',code:S.fam.code,id:S.fam.id,token:S.fam.token,days:famDays()};
+    if(extraBody)for(var k in extraBody)b[k]=extraBody[k];
+    var g=await famCall(b);famErr='';famApply(g);
+  }catch(e){
+    famErr=e.message;
+    if(/Group not found|Not allowed/.test(e.message)){S.fam=null;save();}
+  }
+  famBusy=false;
+  if(route().tab==='family'&&$('#sheet').hidden&&!(document.activeElement&&document.activeElement.tagName==='INPUT'))render({keep:true});
+}
+function famInviteText(){
+  var f=S.fam;
+  return (LANG==='ar'?'انضم إلى مجموعتنا في تطبيق نور لنتابع صلواتنا معًا. رمز الدعوة: ':'Join our prayer group on Noor so we can encourage each other. Invite code: ')+f.code+'\n'+'https://noor-prayer-times-app.netlify.app/#join-'+f.code;
+}
+function famShare(){
+  var t=famInviteText();
+  if(navigator.share){navigator.share({text:t}).catch(function(){});return;}
+  try{navigator.clipboard.writeText(t).then(function(){toast('Invite copied. Paste it in any chat.');},function(){toast(S.fam.code);});}catch(e){toast(S.fam.code);}
+}
+function openFamForm(mode,code){
+  var nm=h('input',{id:'f-name',type:'text',maxlength:'24',placeholder:LANG==='ar'?'اسمك':'Your name',autocomplete:'off',value:(S.fam&&S.fam.name)||''});
+  var gn=h('input',{id:'f-gname',type:'text',maxlength:'24',placeholder:LANG==='ar'?'العائلة':'Family',autocomplete:'off'});
+  var cd=h('input',{id:'f-code',type:'text',maxlength:'6',placeholder:'ABC123',autocomplete:'off',autocapitalize:'characters',style:'text-transform:uppercase;letter-spacing:.2em;font-weight:800',value:code||''});
+  var err=h('p',{class:'ferr',role:'alert'});
+  var go=h('button',{class:'btn primary block',type:'button',text:mode==='create'?'Create group':'Join group'});
+  go.addEventListener('click',async function(){
+    var name=nm.value.trim();
+    if(!name){err.textContent=T('Please type your name.');nm.focus();return;}
+    if(mode==='join'&&cd.value.trim().length<6){err.textContent=T('Enter the 6-character code.');cd.focus();return;}
+    go.disabled=true;err.textContent='';
+    try{
+      var g=mode==='create'?await famCall({action:'create',name:name,groupName:gn.value.trim()||(LANG==='ar'?'العائلة':'Family'),days:famDays()})
+                           :await famCall({action:'join',code:cd.value,name:name,days:famDays()});
+      S.fam={name:name};famApply(g,{id:g.id,token:g.token});closeSheet();
+      if(location.hash!=='#family')location.hash='#family';else render({keep:true});
+      toast(mode==='create'?'Group created. Share the code to invite family.':'You joined the group.');
+    }catch(e){err.textContent=/fetch|Network|Failed|reach/i.test(e.message)?T('Could not reach the server. Check your internet and try again.'):T(e.message);go.disabled=false;}
+  });
+  openSheet(mode==='create'?'Create a group':'Join with a code',h('div',{class:'form'},
+    mode==='create'?h('div',{class:'field'},h('label',{for:'f-gname',text:'Group name'}),gn):null,
+    mode==='join'?h('div',{class:'field'},h('label',{for:'f-code',text:'Invite code'}),cd):null,
+    h('div',{class:'field'},h('label',{for:'f-name',text:'Your name'}),nm),
+    h('p',{class:'note',text:'Members of the group can see your name and which of the five prayers you marked each day. Nothing else is shared.'}),
+    err,go));
+  setTimeout(function(){(mode==='join'&&!code?cd:nm).focus();},60);
+}
+function openRename(){
+  var nm=h('input',{id:'f-rn',type:'text',maxlength:'24',value:S.fam.name||''});
+  var go=h('button',{class:'btn primary block',type:'button',text:'Save',onclick:function(){var v=nm.value.trim();if(!v)return;S.fam.name=v;save();closeSheet();famSync(false,{name:v});}});
+  openSheet('Change your name',h('div',{class:'form'},h('div',{class:'field'},h('label',{for:'f-rn',text:'Your name'}),nm),go));
+  setTimeout(function(){nm.focus();nm.select();},60);
+}
+function openGroupRename(){
+  var nm=h('input',{id:'f-gr',type:'text',maxlength:'24',value:S.fam.groupName||''});
+  openSheet('Group name',h('div',{class:'form'},h('div',{class:'field'},h('label',{for:'f-gr',text:'Group name'}),nm),
+    h('button',{class:'btn primary block',type:'button',text:'Save',onclick:function(){var v=nm.value.trim();if(!v)return;closeSheet();famSync(false,{groupName:v});}})));
+}
+function famBoxes(mask,big){
+  return h('div',{class:'pbar'+(big?' big':''),role:'img','aria-label':bits(mask)+' / 5'},PRAYERS.map(function(p,j){
+    return h('i',{class:'pbox'+((mask>>j)&1?' on':''),title:PN(p)});}));
+}
+function famMemberMask(m){return m.id===S.fam.id?famMask(todayKey()):((m.days||{})[todayKey()]||0);}
+function famWeek(m){var now=todayKey(),n=0,i;for(i=0;i<7;i++){var k=dkAdd(now,-i);n+=bits(m.id===S.fam.id?famMask(k):((m.days||{})[k]||0));}return n;}
+function famAvatar(m,mask,size){
+  var pct=Math.round(bits(mask)/5*100);
+  return h('span',{class:'fav'+(size?' '+size:''),style:'--c:'+famColor(m.id)+';--pct:'+pct+'%'},h('b',{text:(m.name||'?').trim().charAt(0).toUpperCase()}));
+}
+function famNode(m,mask,pos){
+  var you=m.id===S.fam.id;
+  return h(you?'button':'div',{class:'fnode'+(you?' you':''),style:'left:'+pos[0]+'%;top:'+pos[1]+'%',type:you?'button':null,onclick:you?openRename:null},
+    famAvatar(m,mask),h('span',{class:'fname',text:you?T('You'):m.name}),famBoxes(mask));
+}
+function famRing(ms){
+  var n=ms.length,tot=n<6?n+1:n,total=0,max=5*n,i;
+  ms.forEach(function(m){total+=bits(famMemberMask(m));});
+  var nodes=[];
+  var me=ms.filter(function(m){return m.id===S.fam.id;})[0],others=ms.filter(function(m){return m.id!==S.fam.id;});
+  var ordered=[me].concat(others);
+  for(i=0;i<tot;i++){
+    var th=(90+i*360/tot)*Math.PI/180,pos=[50+37*Math.cos(th),49+33*Math.sin(th)];
+    if(i<n)nodes.push(famNode(ordered[i],famMemberMask(ordered[i]),pos));
+    else nodes.push(h('button',{class:'fnode invite',type:'button',style:'left:'+pos[0]+'%;top:'+pos[1]+'%',onclick:famShare},
+      h('span',{class:'fav add'},h('b',{text:'+'})),h('span',{class:'fname',text:T('Invite')}),h('div',{class:'pbar'},PRAYERS.map(function(){return h('i',{class:'pbox'});}))));
+  }
+  return h('section',{class:'fring','aria-label':'Today in the group'},
+    h('div',{class:'fring-circle'}),
+    h('div',{class:'fcenter'},h('div',{class:'fnum'},h('b',{text:String(total)}),h('small',{text:'/'+max})),h('div',{class:'fbar'},h('i',{style:'width:'+Math.round(total/Math.max(1,max)*100)+'%'})),h('p',{text:T('prayers today')})),
+    nodes);
+}
+function viewFamily(joinCode){
+  var f=S.fam;
+  if(!f||!f.token){
+    var intro=h('div',{class:'stack',style:'margin-top:6px'},
+      h('div',null,h('p',{class:'eyebrow',text:'Pray together'}),h('h1',{text:'Family'})),
+      h('section',{class:'card fintro'},
+        h('div',{class:'fring-demo'},[['A','#38bdf8',3],['S','#34d399',5],['Y','#fbbf24',1]].map(function(d){return h('div',{class:'fdemo'},h('span',{class:'fav',style:'--c:'+d[1]+';--pct:'+(d[2]*20)+'%'},h('b',{text:d[0]})),famBoxes((1<<d[2])-1));})),
+        h('p',{text:'Create a group and invite your family or friends. Everyone can rename themselves, and each person’s five prayers show as small boxes that fill in as they pray.'}),
+        h('button',{class:'btn primary block',type:'button',text:'Create a group',onclick:function(){openFamForm('create');}}),
+        h('button',{class:'btn block',type:'button',text:'Join with a code',onclick:function(){openFamForm('join');}})),
+      h('p',{class:'note',text:'Group members see your name and which prayers you marked. No account, email or location is needed. You can leave at any time.'}));
+    if(joinCode)intro.__after=function(){openFamForm('join',joinCode);};
+    return intro;
+  }
+  var ms=(f.members||[]).slice();
+  if(!ms.some(function(m){return m.id===f.id;}))ms.unshift({id:f.id,name:f.name,days:{}});
+  var owner=f.ownerId===f.id;
+  var rows=ms.map(function(m){
+    var mask=famMemberMask(m),you=m.id===f.id;
+    return h('li',{class:'frow'},
+      famAvatar(m,mask,'sm'),
+      h('div',{class:'finfo'},h('div',{class:'ftop'},h('b',{text:m.name}),you?h('span',{class:'tag',text:T('You')}):null,m.id===f.ownerId?h('span',{class:'tag gold',text:T('Owner')}):null),
+        famBoxes(mask,true),h('small',{class:'muted',text:bits(mask)+'/5 · '+T('this week')+' '+famWeek(m)+'/35'})),
+      you?h('button',{class:'ibtn',type:'button','aria-label':T('Change your name'),onclick:openRename},icon('edit')):
+        (owner?h('button',{class:'ibtn',type:'button','aria-label':T('Remove')+' '+m.name,onclick:function(ev){
+          var b=ev.currentTarget;if(b.dataset.sure){famCall({action:'remove',code:f.code,id:f.id,token:f.token,targetId:m.id}).then(function(g){famApply(g);render({keep:true});}).catch(function(e){toast(T(e.message));});return;}
+          b.dataset.sure='1';b.classList.add('danger');toast(T('Tap again to remove')+': '+m.name);setTimeout(function(){delete b.dataset.sure;b.classList.remove('danger');},4000);}},icon('close')):null));
+  });
+  var leaveBtn=h('button',{class:'btn block danger',type:'button',text:'Leave group',onclick:function(ev){
+    var b=ev.currentTarget;if(b.dataset.sure){famCall({action:'leave',code:f.code,id:f.id,token:f.token}).catch(function(){}).then(function(){S.fam=null;save();render({keep:true});});return;}
+    b.dataset.sure='1';b.textContent=T('Tap again to leave');setTimeout(function(){delete b.dataset.sure;b.textContent=T('Leave group');},4000);}});
+  var node=h('div',{class:'stack',style:'margin-top:6px'},
+    h('div',{class:'fhead'},h('div',null,h('p',{class:'eyebrow',text:'Pray together'}),h('h1',{text:f.groupName||'Family'})),owner?h('button',{class:'ibtn',type:'button','aria-label':T('Group name'),onclick:openGroupRename},icon('edit')):null),
+    famErr?h('p',{class:'banner warn',text:T('Could not refresh. Showing the last saved view.')}):null,
+    ms.length<=6?famRing(ms):null,
+    h('section',{class:'card finvite'},h('div',null,h('small',{class:'muted',text:T('Invite code')}),h('div',{class:'fcode',text:f.code.slice(0,3)+' '+f.code.slice(3)})),
+      h('button',{class:'btn primary',type:'button',text:'Share invite',onclick:famShare})),
+    h('p',{class:'fl',text:T('Order of the boxes')+': '+PRAYERS.map(PN).join(' · ')}),
+    h('ul',{class:'list flist'},rows),
+    leaveBtn,
+    h('p',{class:'note',text:'Members see your name and which prayers you marked. Only the owner can remove people.'}));
+  node.__after=function(){if(Date.now()-(S.fam.at||0)>8000)famSync(true);};
+  return node;
+}
+
 /* ---------- boot ---------- */
 function tick(){
   updateLive();updateJ();updateTV();
 }
+setInterval(function(){if(S.fam&&!document.hidden&&route().tab==='family')famSync(true);},30000);
 setInterval(tick,1000);
 setInterval(function(){applyTheme();checkDue();if(rd)flushReader();},15000);
 document.addEventListener('visibilitychange',function(){if(document.hidden){flushReader();}else{if(route().tab==='tv')holdWake();applyTheme();checkDue();settleStreak(S,S.set.goal,todayKey());if(!route().read)render({keep:true});}});
